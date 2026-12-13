@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio da Resenha · o card game de quiz de boteco</title>
+<meta name="description" content="220 perguntas de futebol, 14 times, campinho com placar. Imprima em casa e leve a resenha para a mesa.">
+<meta property="og:title" content="Desafio da Resenha · o card game de quiz de boteco">
+<meta property="og:description" content="A discussão de futebol da sua turma, agora com placar. Imprima e jogue hoje.">
+<meta property="og:image" content="img/capa.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --coral:#FF6B4A; --turq:#1fc8b4; --noite:#13151c; --papel:#fff8ef; --tinta:#1d1d24; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; color: var(--tinta); background: var(--papel); line-height: 1.55; }
+  h1, h2, h3, .bebas { font-family: "Bebas Neue", Impact, sans-serif; letter-spacing: .5px; font-weight: 400; line-height: 1.05; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .btn { display:inline-block; background: var(--coral); color:#fff; text-decoration:none; font-weight:800; font-size: 19px;
+         padding: 16px 30px; border-radius: 999px; box-shadow: 0 6px 0 #c94a2e; transition: transform .1s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #c94a2e; }
+  .sub { font-size: 14px; opacity: .75; margin-top: 10px; }
+
+  /* topo */
+  .hero { background: var(--noite) url(img/hero.jpg) center/cover; position: relative; color:#fff; }
+  .hero::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, rgba(19,21,28,.35) 0%, rgba(19,21,28,.92) 78%); }
+  .hero .wrap { position: relative; z-index: 1; padding-top: 34vh; padding-bottom: 56px; }
+  .tag { display:inline-block; background: var(--turq); color: var(--noite); font-weight: 800; font-size: 13px; padding: 5px 12px; border-radius: 6px; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(54px, 9vw, 104px); margin: 14px 0 6px; color: #fff; }
+  .hero h1 span { color: var(--coral); }
+  .hero p.lead { font-size: clamp(18px, 2.4vw, 22px); max-width: 640px; margin: 0 0 26px; }
+
+  section { padding: 64px 0; }
+  section h2 { font-size: clamp(40px, 6vw, 58px); margin: 0 0 14px; }
+  .escuro { background: var(--noite); color: #fff; }
+  .escuro h2 { color: #fff; }
+
+  /* dor */
+  .dor { font-size: 20px; max-width: 760px; }
+  .dor b { color: var(--coral); }
+
+  /* quiz */
+  .quiz { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 26px; }
+  .carta { background: #fff; color: var(--tinta); border-radius: 16px; padding: 20px; border: 3px solid var(--turq); box-shadow: 0 8px 0 rgba(0,0,0,.25); }
+  .carta .nivel { font-family: "Bebas Neue"; font-size: 22px; color: var(--turq); }
+  .carta .nivel.a { color: var(--coral); }
+  .carta p.q { font-weight: 800; font-size: 18px; margin: 6px 0 12px; }
+  .carta button { display:block; width:100%; text-align:left; margin: 6px 0; padding: 10px 12px; border-radius: 10px; border: 2px solid #e5e0d8;
+                  background: var(--papel); font: inherit; font-size: 15px; cursor: pointer; }
+  .carta button.certa { border-color: #18a957; background: #e3f8ec; font-weight: 800; }
+  .carta button.errada { border-color: #d64545; background: #fde8e8; text-decoration: line-through; }
+  .carta .causo { display:none; font-size: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; }
+  .carta.feita .causo { display:block; }
+  .placar { margin-top: 22px; font-family: "Bebas Neue"; font-size: 30px; color: var(--turq); }
+
+  /* o que vem */
+  .grade { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+  .item { background:#fff; border-radius: 14px; padding: 18px; border-left: 6px solid var(--coral); }
+  .item .n { font-family:"Bebas Neue"; font-size: 46px; color: var(--coral); line-height: 1; }
+  .fotos { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 28px; }
+  .fotos figure { margin:0; background:#fff; border-radius: 12px; overflow:hidden; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .fotos img { width:100%; display:block; aspect-ratio: 3/4; object-fit: cover; object-position: top; }
+  .fotos figcaption { font-size: 13px; padding: 8px 12px; }
+
+  /* passos */
+  .passos { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; counter-reset: p; }
+  .passo { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 20px; }
+  .passo::before { counter-increment: p; content: counter(p); font-family: "Bebas Neue"; font-size: 54px; color: var(--turq); line-height: 1; display:block; }
+
+  /* oferta */
+  .oferta { display:flex; flex-wrap: wrap; gap: 30px; align-items: center; }
+  .oferta img.capa { width: 280px; max-width: 100%; border-radius: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.3); transform: rotate(-3deg); }
+  .preco { font-family:"Bebas Neue"; font-size: 64px; color: var(--coral); line-height: 1; margin: 6px 0 4px; }
+  ul.check { padding: 0; list-style: none; margin: 14px 0 22px; }
+  ul.check li { padding-left: 28px; position: relative; margin: 6px 0; }
+  ul.check li::before { content: "✔"; color: #18a957; position: absolute; left: 0; font-weight: 800; }
+
+  /* faq */
+  details { background:#fff; border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
+  summary { font-weight: 800; cursor: pointer; }
+
+  .tio { display:flex; gap: 20px; align-items: flex-end; }
+  .tio img { width: 150px; flex: none; }
+  .fala { background:#fff; border-radius: 18px; padding: 18px 20px; position: relative; font-size: 18px; box-shadow: 0 6px 16px rgba(0,0,0,.1); }
+  footer { padding: 30px 0 90px; font-size: 13px; opacity: .7; text-align:center; }
+
+  .fixo { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(19,21,28,.96); padding: 10px 16px; text-align: center; z-index: 9;
+          transform: translateY(110%); transition: transform .25s; }
+  .fixo.on { transform: none; }
+  .fixo .btn { font-size: 16px; padding: 12px 24px; }
+  @media (max-width: 640px) { .tio img { width: 100px; } .hero .wrap { padding-top: 26vh; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Do canal Pelada Lendária</span>
+    <h1>Desafio da <span>Resenha</span></h1>
+    <p class="lead">O card game de quiz de boteco. A discussão de futebol da sua turma, agora com <b>placar, tempo e vencedor</b>. Imprima em casa e jogue hoje.</p>
+    <a class="btn" href="https://pay.kiwify.com.br/OPoZ07r">Quero jogar com a minha turma</a>
+    <div class="sub">PDF para imprimir · acesso na hora · R$ 12,90</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Toda resenha termina no "eu tenho razão"</h2>
+    <p class="dor">Palmeiras tem Mundial? O Ronaldo perdeu a Bola de Ouro por quanto? Quem foi o último brasileiro a ganhar?
+      Todo churrasco tem essa briga, e ninguém nunca ganha. <b>No Desafio da Resenha, ganha.</b> Cada acerto leva a bola
+      para a frente no campinho, cada erro é contra-ataque, e no fim tem placar para esfregar na cara do rival.</p>
+  </div>
+</section>
+
+<section class="escuro">
+  <div class="wrap">
+    <h2>Joga uma rodada agora</h2>
+    <p>Três cartas de verdade do baralho. Clica na resposta.</p>
+    <div class="quiz" id="quiz">
+      <div class="carta" data-certa="1">
+        <div class="nivel">Várzea · +1 casa</div>
+        <p class="q">Quantas Bolas de Ouro oficiais o Pelé ganhou?</p>
+        <button>A) 3</button><button>B) Nenhuma</button><button>C) 7</button>
+        <div class="causo">Nenhuma oficial: até 1994 só jogador europeu podia concorrer. O Rei ficou de fora a carreira inteira.</div>
+      </div>
+      <div class="carta" data-certa="2">
+        <div class="nivel">Várzea · +1 casa</div>
+        <p class="q">Qual destes brasileiros NÃO tem Bola de Ouro?</p>
+        <button>A) Ronaldinho</button><button>B) Rivaldo</button><button>C) Romário</button>
+        <div class="causo">O Romário. Foi o melhor do mundo pela FIFA em 1994, mas a Bola de Ouro daquele ano foi do Stoichkov.</div>
+      </div>
+      <div class="carta" data-certa="0">
+        <div class="nivel a">Série A · +2 casas</div>
+        <p class="q">O Ronaldo perdeu a Bola de Ouro de 1996 por quantos pontos?</p>
+        <button>A) Por 1 ponto</button><button>B) Por 12 pontos</button><button>C) Por 40 pontos</button>
+        <div class="causo">Por 1 ponto, para o alemão Matthias Sammer: 144 a 143. Imagina a resenha que isso dá.</div>
+      </div>
+    </div>
+    <div class="placar" id="placar"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>O que vem no jogo</h2>
+    <div class="grade">
+      <div class="item"><div class="n">220</div>perguntas em 5 categorias: Bola de Ouro, vexames e lances bizarros, despedidas, Copa do Mundo, apelidos e rivalidades.</div>
+      <div class="item"><div class="n">14</div>times para escolher, cada um com a sua carta e 8 perguntas só dele (o "Jogo em Casa").</div>
+      <div class="item"><div class="n">30</div>cartas de jogada: VAR, Cartão Amarelo, Pênalti, Substituição e "Tio Prancheta Zoa".</div>
+      <div class="item"><div class="n">3</div>modos: Clássico 1×1, Times (2 a 4 por time) e Pelada Relâmpago de 5 minutos.</div>
+    </div>
+    <div class="fotos">
+      <figure><img src="img/cartas.jpg" alt="Cartas de pergunta"><figcaption>Cartas com 3 níveis: Várzea, Série A e Seleção</figcaption></figure>
+      <figure><img src="img/respostas.jpg" alt="Verso das cartas com a resposta"><figcaption>Resposta no verso, com o causo e a fonte</figcaption></figure>
+      <figure><img src="img/campinho.jpg" alt="Campinho com placar"><figcaption>Campinho com placar e tempo: ninguém precisa de caneta</figcaption></figure>
+      <figure><img src="img/times.jpg" alt="Escolha o seu time"><figcaption>Escolha o seu time entre 14 clubes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="escuro">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <div class="passos">
+      <div class="passo"><b>Compre e baixe na hora.</b> O acesso chega no seu e-mail assim que o pagamento cai, e os PDFs ficam na sua área de membros.</div>
+      <div class="passo"><b>Imprima e recorte.</b> Folha A4 comum, 9 cartas por folha, com marcas de corte. Dá para imprimir em casa ou na gráfica.</div>
+      <div class="passo"><b>Escolha o nível e jogue.</b> Várzea avança 1 casa, Série A avança 2, Seleção avança 3. Passou da última casa, é gol.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap oferta">
+    <img class="capa" src="img/capa.jpg" alt="Capa do Desafio da Resenha">
+    <div>
+      <h2 style="margin:0">Leva a resenha pra mesa</h2>
+      <div class="preco">R$ 12,90</div>
+      <ul class="check">
+        <li>PDF completo de 95 páginas, pronto para imprimir</li>
+        <li>Arquivo separado só com as cartas, para levar à gráfica</li>
+        <li>Manual e tutorial ilustrado com uma jogada de exemplo</li>
+        <li>Perguntas checadas em 2 fontes, com a fonte no verso</li>
+        <li>Prendas leves: sem bebida e sem aposta</li>
+      </ul>
+      <a class="btn" href="https://pay.kiwify.com.br/OPoZ07r">Quero o meu Desafio da Resenha</a>
+      <div class="sub">Pagamento seguro pela Kiwify · acesso na hora</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="tio">
+      <img src="img/tio.png" alt="Tio Prancheta">
+      <div class="fala">"Anota aí na prancheta: quem fala muito no boteco agora vai ter que provar no campinho. Escolhe o teu time e vem."<br><small>— Tio Prancheta</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Perguntas frequentes</h2>
+    <details><summary>É um jogo físico? Vai chegar pelo correio?</summary>Não. É um arquivo PDF para você imprimir. O acesso chega por e-mail logo depois do pagamento.</details>
+    <details><summary>Preciso de quê para jogar?</summary>Impressora (ou gráfica), papel A4, tesoura e pelo menos 2 pessoas. Não precisa de caneta: o placar fica no campinho.</details>
+    <details><summary>Quantas pessoas jogam?</summary>De 2 em diante. No modo Times, cada lado pode ter de 2 a 4 pessoas.</details>
+    <details><summary>Quanto tempo dura uma partida?</summary>Dois tempos de 10 minutos no modo Clássico. A Pelada Relâmpago dura 5 minutos.</details>
+    <details><summary>Meu time não está na lista. E agora?</summary>Use a carta "Time da Resenha": você joga sem o Jogo em Casa, mas começa com 3 cartas de jogada.</details>
+    <p style="margin-top:28px"><a class="btn" href="https://pay.kiwify.com.br/OPoZ07r">Quero jogar com a minha turma</a></p>
+  </div>
+</section>
+
+<footer>Desafio da Resenha · Pelada Lendária · Pagamento e entrega pela Kiwify</footer>
+
+<div class="fixo" id="fixo"><a class="btn" href="https://pay.kiwify.com.br/OPoZ07r">Quero o meu · R$ 12,90</a></div>
+
+<script>
+  let pontos = 0, feitas = 0;
+  document.querySelectorAll("#quiz .carta").forEach((c) => {
+    const certa = +c.dataset.certa;
+    c.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => {
+      if (c.classList.contains("feita")) return;
+      c.classList.add("feita"); feitas++;
+      c.querySelectorAll("button")[certa].classList.add("certa");
+      if (i === certa) pontos++; else b.classList.add("errada");
+      if (feitas === 3) document.getElementById("placar").textContent =
+        pontos === 3 ? "3 de 3! Craque. Agora prova isso na frente da turma." :
+        `${pontos} de 3. Ainda faltam 217 perguntas pra você treinar.`;
+    }));
+  });
+  const fixo = document.getElementById("fixo");
+  addEventListener("scroll", () => fixo.classList.toggle("on", scrollY > innerHeight * 0.9));
+</script>
+</body>
+</html>
